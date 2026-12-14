@@ -28,7 +28,7 @@ function catalog(data, today = tokyoDate()) {
         check(textOK(row.genre)&&textOK(row.status)&&imageOK(row.image),key+' のジャンル・状態・画像を確認してください');
         check(!row.releaseYear || /^\d{4}$/.test(row.releaseYear),key+' の発売年を確認してください');
         for(const field of ['accent','background']) if(row[field])check(/^#[0-9a-f]{6}$/i.test(row[field]),key+' の色を確認してください');
-        check((row.story||[]).every(textOK) && (row.features||[]).every(f=>textOK(f.title)&&textOK(f.text)),key+' の作品紹介を確認してください');
+        check((row.story||[]).every(textOK) && (row.features||[]).every(f=>textOK(f.title)&&textOK(f.text)&&(!f.image||(imageOK(f.image)&&textOK(f.alt)))),key+' の作品紹介を確認してください');
         check((row.characters||[]).every(c=>textOK(c.name)&&(!c.image||imageOK(c.image))),key+' のキャラクターを確認してください');
       }
       if(name==='events') {

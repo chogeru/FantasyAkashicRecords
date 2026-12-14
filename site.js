@@ -102,11 +102,14 @@ function notices(list) {
   }).join('')||empty('現在、お知らせはありません。');
 }
 function screenShot(w,zoom) {
-  const label=esc(w.titleScreenAlt || w.title+' タイトル画面');
-  const frame=`<span class="screen-frame"><img src="${esc(w.titleScreen)}" alt="${label}" ${zoom?'fetchpriority="high"':'loading="lazy"'}></span>`;
+  return screenImage(w.titleScreen,w.titleScreenAlt || w.title+' タイトル画面',w.title,'タイトル画面',zoom,true);
+}
+function screenImage(src,alt,title,caption,zoom,priority=false) {
+  const label=esc(alt);
+  const frame=`<span class="screen-frame"><img src="${esc(src)}" alt="${label}" ${zoom&&priority?'fetchpriority="high"':'loading="lazy"'}></span>`;
   if(!zoom)return frame;
-  return `<button type="button" class="screen-zoom" data-zoom="${esc(w.title)}　タイトル画面" aria-label="タイトル画面を拡大">
-    ${frame}<span class="screen-caption">タイトル画面<span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="7"/><path d="M15 15l7 7M6 10h8m-4-4v8"/></svg>拡大する</span></span>
+  return `<button type="button" class="screen-zoom" data-zoom="${esc(title)}　${caption}" aria-label="${esc(title)}の${caption}を拡大">
+    ${frame}<span class="screen-caption">${caption}<span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="7"/><path d="M15 15l7 7M6 10h8m-4-4v8"/></svg>拡大する</span></span>
   </button>`;
 }
 function poster(w) {
@@ -151,6 +154,11 @@ function home() {
     ${row('頒布予定',(e.items||[]).slice(0,2).map(itemName).join('<br>')||'未定')}</dl></div>`:empty('現在、出展予定のイベントはありません。');
 }
 
+function feature(f) {
+  const copy=`<h3>${esc(f.title)}</h3><p>${lines(f.text)}</p>`;
+  if(!f.image)return copy;
+  return `<div class="scene has-screen"><div>${copy}</div>${screenImage(f.image,f.alt,f.title,'ゲーム画面',true)}</div>`;
+}
 function workPage(w) {
   const url=workURL(w);
   const related=[...db.upcoming,...db.past].filter(e=>e.items?.some(i=>i.workId===w.id));
@@ -160,7 +168,7 @@ function workPage(w) {
     (w.tagline?`<h3>「${esc(w.tagline.replace(/。$/,''))}」</h3>`:'')+
     w.story.map(p=>`<p>${lines(p)}</p>`).join('')+`<small>${esc(w.storyNote)}</small>`);
   if(w.features?.length || w.summary) chapter('about','About','作品紹介',
-    w.features?.length?w.features.map(f=>`<h3>${esc(f.title)}</h3><p>${lines(f.text)}</p>`).join(''):`<p>${lines(w.summary)}</p>`);
+    w.features?.length?w.features.map(feature).join(''):`<p>${lines(w.summary)}</p>`);
   if(w.characters?.length) chapter('characters','Characters','登場人物',
     w.characters.map(c=>`<article class="cast">${art(c.image,c.name)}<div><h3>${esc(c.name)}</h3><p>${lines(c.text)}</p></div></article>`).join(''));
   chapter('event','Information','頒布情報',`<dl>${row('タイトル',esc(w.title))}${row('ジャンル',esc(w.genre))}

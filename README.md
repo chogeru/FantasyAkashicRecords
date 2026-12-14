@@ -51,6 +51,7 @@ works.json に次のような項目を追加します。下記は入力例です
 - titleScreen にタイトル画面の画像パスを指定すると、作品紹介と一覧に画像が表示され、特設ページでは拡大できます。titleScreenAlt は画像の説明です。画像内のメニューはゲームの表示例です。省略した作品は従来のレイアウトで表示します。
 - lines でタイトルを改行できます。例は ["ループ[と]", "傍観者[の]現実"] です。角括弧内は小さなアクセント文字になります。english は英語の副題です。
 - accent と background は # から始まる6桁のカラーコードです。
+- features の各項目に image と alt を追加すると、本文に拡大可能なゲーム画面が付きます。image には assets/ から始まる画像パス、alt には場面の説明を指定します。
 - story、features、characters は省略できます。登場人物を追加すると専用の章とナビゲーションが現れます。
 - 新作の URL は #work/new-story です。既存の #loop、#loop-story、#loop-about、#loop-event も利用できます。
 

@@ -354,7 +354,6 @@ header.open nav:after{background-image:var(--right)}
  .cast{align-items:start}
  .cast img{width:32%}
  .chapter .prose{padding-block:42px}
- #chapter-about.night:before{background-size:auto 180%;background-repeat:no-repeat}
  .back-link{padding-bottom:130px}
 }
 @media(max-width:580px){
@@ -424,3 +423,17 @@ dialog.wide .close{top:5px}
  dialog.wide h2{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
  dialog.wide .close{right:3px}
 }
+
+/* Screenshots stay uncropped and keep the in-game dialogue visible. */
+.scene{display:grid;grid-template-columns:1fr 45%;gap:6%;align-items:center;margin:42px 0}
+.scene h3{margin-top:0}
+.scene p{margin-bottom:0}
+.scene .screen-zoom{width:100%;min-width:0;padding:6px}
+.scene .screen-frame img{aspect-ratio:16/9;object-fit:contain}
+.scene .screen-caption{position:static;margin-top:14px;line-height:1.6;text-shadow:none}
+.chapter:not(.night) .scene .screen-caption span{color:#67478e}
+@media(max-width:740px){
+ .scene{display:block;margin:32px 0}
+ .scene .screen-zoom{margin:18px auto 0;max-width:490px}
+}
+#chapter-about.night:before{background-size:auto 180%;background-repeat:no-repeat}
