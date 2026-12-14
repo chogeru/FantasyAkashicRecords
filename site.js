@@ -47,6 +47,7 @@ const splitTitle = (name,parts) => {
 let db, slide=0, active=0, currentRoute='', filterState={};
 const modal=el('dialog');
 function displayImage(src,name,wide=false) {
+  if(!src)return;
   modal.classList.toggle('wide',wide);
   el('#caption').textContent=name;
   el('dialog img').src=src;
@@ -95,10 +96,10 @@ el('.hero').addEventListener('touchend',e=>{
 },{passive:true});
 function notices(list) {
   return list.map(n=>{
-    const body=`<time datetime="${n.date}">${n.date.replaceAll('-','.')}</time><span>${esc(n.category)}</span><strong>${esc(n.title)}</strong><i></i>`;
+    const body=`<time datetime="${esc(n.date)}">${esc(n.date.replaceAll('-','.'))}</time><span>${esc(n.category)}</span><strong>${esc(n.title)}</strong><i></i>`;
     const url=n.workId?'work/'+n.workId:n.eventId?'event/'+n.eventId:null;
     if(n.body)return `<details><summary>${body}</summary><p>${lines(n.body)} ${url?link(url,'詳細を見る'):''}</p></details>`;
-    return `<a href="#${url}">${body}</a>`;
+    return `<a href="#${esc(url)}">${body}</a>`;
   }).join('')||empty('現在、お知らせはありません。');
 }
 function screenShot(w,zoom) {
@@ -139,11 +140,11 @@ function home() {
   el('.notices').innerHTML=notices(db.news.slice(0,4));
   const [first,...more]=db.works.slice(0,3);
   el('#featured').innerHTML=first?poster(first)+(more.length?`<div class="tiles compact">${more.map(workCard).join('')}</div>`:''):empty('作品情報は準備中です。');
-  el('.members').innerHTML=db.members.map(m=>`<article id="${m.id}" style="--tint:${m.color||'#ddd4ff'}">
+  el('.members').innerHTML=db.members.map(m=>`<article id="${esc(m.id)}" style="--tint:${esc(m.color||'#ddd4ff')}">
     <button class="character" data-zoom="${esc(m.name)}" aria-label="${esc(m.name)} のイラストを拡大">${art(m.image,m.alt||m.name)}<i></i></button>
     <h3><small>${esc(m.role)}</small>${esc(m.name)}</h3></article>`).join('');
   const faces=db.members.filter(m=>m.peek).slice(0,2);
-  el('.peek-pair').innerHTML=faces.map(m=>`<a href="#${m.id}" aria-label="${esc(m.role+' '+m.name)} の紹介へ">${art(m.peek)}</a>`).join('');
+  el('.peek-pair').innerHTML=faces.map(m=>`<a href="#${esc(m.id)}" aria-label="${esc(m.role+' '+m.name)} の紹介へ">${art(m.peek)}</a>`).join('');
   el('.return').innerHTML=art(faces.at(-1)?.peek)+'PAGE TOP';
   for(const [i,key] of ['left','right'].entries())header.style.setProperty('--'+key,faces[i]?'url("'+faces[i].peek+'")':'none');
   const e=db.upcoming[0];
@@ -261,6 +262,7 @@ function applyFilters(reset) {
   filterResults();
 }
 const filters={};
+page.addEventListener('submit',e=>e.preventDefault());
 page.addEventListener('change',e=>{if(e.target.closest('.filters'))applyFilters(false)});
 page.addEventListener('reset',e=>{
   e.preventDefault();
@@ -319,9 +321,13 @@ function navigate(hash,click=false) {
   }
   updateHeader();
 }
+// Discourage casual saving of artwork: no image context menu or drag-out. Text stays selectable.
+const isArt=t=>t instanceof HTMLImageElement;
+document.addEventListener('contextmenu',e=>{if(isArt(e.target))e.preventDefault()});
+document.addEventListener('dragstart',e=>{if(isArt(e.target))e.preventDefault()});
 document.addEventListener('click',e=>{
   const zoom=e.target.closest('[data-zoom]');
-  if(zoom)return displayImage(zoom.querySelector('img').src,zoom.dataset.zoom,zoom.classList.contains('screen-zoom'));
+  if(zoom)return displayImage(zoom.querySelector('img')?.src,zoom.dataset.zoom,zoom.classList.contains('screen-zoom'));
   const button=e.target.closest('[data-slide]');
   if(button)return showSlide(Number(button.dataset.slide));
   const a=e.target.closest('a[href^="#"]');
@@ -339,7 +345,7 @@ async function init() {
     const data=Object.fromEntries(await Promise.all(names.map(async name=>{
       const file='data/'+name+'.json';
       try {
-        const res=await fetch(file,{cache:'no-cache'});
+        const res=await fetch(file,{cache:'no-cache',mode:'same-origin',credentials:'omit',referrerPolicy:'no-referrer'});
         if(!res.ok)throw Error(res.status);
         return [name,await res.json()];
       }catch(error){throw Error(file+' を確認してください。'+error.message)}
@@ -350,8 +356,10 @@ async function init() {
     history.scrollRestoration='manual';
     navigate(location.hash);
     addEventListener('popstate',()=>navigate(location.hash));
-    addEventListener('scroll',updateHeader,{passive:true});
-    addEventListener('resize',updateHeader);
+    let frame=0;
+    const queueHeader=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;updateHeader()})};
+    addEventListener('scroll',queueHeader,{passive:true});
+    addEventListener('resize',queueHeader);
     document.fonts.ready.then(()=>{if(location.hash&&scrollY>0)navigate(location.hash)});
     let day=tokyoDate();
     setInterval(()=>{

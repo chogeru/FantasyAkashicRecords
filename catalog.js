@@ -7,17 +7,23 @@ function catalog(data, today = tokyoDate()) {
   const check = (ok, message) => { if (!ok) throw new Error(message); };
   const dateOK = s => /^\d{4}-\d\d-\d\d$/.test(s) && Number.isFinite(Date.parse(s)) &&
       new Date(s).toISOString().slice(0,10) === s;
-  const imageOK = s => typeof s === 'string' && /^assets\/[^\s"'<>\\()?#]+$/.test(s) && !s.includes('..');
+  // Images must be local files with an image extension, so data can never point at scripts or pages.
+  const imageOK = s => typeof s === 'string' && s.length <= 200 && /^assets\/[^\s"'<>\\()?#%&;:`]+\.(webp|png|jpe?g|gif|avif|svg)$/i.test(s) && !s.includes('..') && !s.includes('//');
   const textOK = s => typeof s === 'string' && s.trim();
-  const ids = new Set(['top','home','news','works','circle','event','page','nav','book','star','caption','nearest','featured','slide-status','error']);
+  const priceOK = p => p == null || (typeof p === 'number' && Number.isFinite(p) && p >= 0) || typeof p === 'string';
+  const optionalText = ['summary','tagline','english','alt','heroAlt','titleScreenAlt','storyNote','platform','label','status','space','venue','description','report','body','category','role','title','name'];
+  const ids = new Set(['top','home','news','works','circle','event','page','nav','book','star','caption','nearest','featured','slide-status','error','results']);
   for(const name of ['works','events','members','news','banners']) {
     check(Array.isArray(data[name]), name+'.json は配列にしてください');
     for(const [i,row] of data[name].entries()) {
       check(row && typeof row==='object', name+' の '+(i+1)+' 件目を確認してください');
       const key = name+'.json '+(row.id || (i+1)+'件目');
       if(['works','events','members'].includes(name)){
-        check(/^[a-z][a-z0-9-]*$/.test(row.id||'') && !ids.has(row.id),key+' のIDが不正または重複しています');
+        check(/^[a-z][a-z0-9-]{0,63}$/.test(row.id||'') && !ids.has(row.id) && !row.id.startsWith('chapter-'),key+' のIDが不正または重複しています');
         ids.add(row.id);
+      }
+      for(const field of optionalText) {
+        if(row[field] != null) check(typeof row[field]==='string',key+' の '+field+' は文字列にしてください');
       }
       for(const field of ['image','hero','catalog','peek','titleScreen']) {
         if(row[field]) check(imageOK(row[field]),key+' の '+field+' は assets/ から始めてください');
@@ -27,6 +33,7 @@ function catalog(data, today = tokyoDate()) {
       if(name==='works') {
         check(textOK(row.genre)&&textOK(row.status)&&imageOK(row.image),key+' のジャンル・状態・画像を確認してください');
         check(!row.releaseYear || /^\d{4}$/.test(row.releaseYear),key+' の発売年を確認してください');
+        check(priceOK(row.price),key+' の価格を確認してください');
         for(const field of ['accent','background']) if(row[field])check(/^#[0-9a-f]{6}$/i.test(row[field]),key+' の色を確認してください');
         check((row.story||[]).every(textOK) && (row.features||[]).every(f=>textOK(f.title)&&textOK(f.text)&&(!f.image||(imageOK(f.image)&&textOK(f.alt)))),key+' の作品紹介を確認してください');
         check((row.characters||[]).every(c=>textOK(c.name)&&(!c.image||imageOK(c.image))),key+' のキャラクターを確認してください');
@@ -34,7 +41,7 @@ function catalog(data, today = tokyoDate()) {
       if(name==='events') {
         const start = row.date?.length===7 ? row.date+'-01' : row.date;
         check(textOK(row.name)&&dateOK(start)&&(!row.endDate||(dateOK(row.endDate)&&row.endDate>=start)),key+' の名称または日程を確認してください');
-        check(Array.isArray(row.items||[]), key+' の頒布物は配列にしてください');
+        check(Array.isArray(row.items||[]) && (row.items||[]).every(i=>i&&typeof i==='object'&&priceOK(i.price)&&(i.name==null||typeof i.name==='string')), key+' の頒布物を確認してください');
       }
       if(name==='members') check(textOK(row.name)&&textOK(row.role)&&imageOK(row.image)&&(!row.color||/^#[0-9a-f]{6}$/i.test(row.color)),key+' のメンバー情報を確認してください');
       if(name==='news') check(row.category && (row.workId||row.eventId||row.body),key+' に分類と本文またはリンク先を指定してください');
