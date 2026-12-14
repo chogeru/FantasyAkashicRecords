@@ -28,7 +28,8 @@ header.addEventListener('focusout', e => {
 matchMedia('(min-width:931px)').addEventListener('change', closeMenu);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lines = value => esc(value).replaceAll('\n','<br>');
-const art = (src,alt='',cls='')=>src ? `<img class="${cls}" src="${esc(src)}" alt="${esc(alt)}" loading="lazy">` : '';
+// Lazy images yield bandwidth to the main banner, fonts and anything already on screen.
+const art = (src,alt='',cls='')=>src ? `<img class="${cls}" src="${esc(src)}" alt="${esc(alt)}" loading="lazy" fetchpriority="low">` : '';
 const heading = (en,ja) => `<h2 class="section-title"><span>${en}</span>${ja}</h2>`;
 const link = (href,label,cls='') => `<a class="${cls}" href="#${esc(href)}">${esc(label)}</a>`;
 const workURL = w => 'work/'+w.id;
@@ -72,7 +73,7 @@ function showSlide(index) {
   const b=db.slides[slide]||{}, w=b.work, e=b.event;
   const title=w?.title||e?.name||'幻想のアカシックレコード';
   const cover=el('.visual'),hero=el('.hero');
-  cover.src=b.image||w?.hero||w?.image||e?.image||'assets/sky.webp';
+  cover.src=heroImage(b);
   cover.alt=b.alt||w?.heroAlt||w?.alt||e?.name||'';
   hero.style.setProperty('--gold',w?.accent||'#ffe1a7');
   el('.hero .line-title').textContent=b.title||(w?(w.status==='制作中'?'新作':'')+w.genre: e?status(e):'同人サークル');
@@ -133,6 +134,24 @@ function eventCard(e) {
 function itemName(item) {
   const w=db.work(item.workId);
   return w?link(workURL(w),item.name||w.title):esc(item.name);
+}
+// Artwork further down the page waits for the top banner image, so the banner appears first.
+// Anything that comes near the screen before then is loaded immediately, so nothing shows up later than before.
+function deferArt(root) {
+  const hero=el('.visual');
+  if(hero.complete || !('IntersectionObserver' in window))return;
+  const held=[...root.querySelectorAll('img[loading="lazy"]')].filter(i=>!i.closest('.hero'));
+  if(!held.length)return;
+  for(const img of held){img.dataset.src=img.getAttribute('src');img.removeAttribute('src')}
+  const release=img=>{if(img.dataset.src){img.src=img.dataset.src;img.removeAttribute('data-src')}};
+  const watch=new IntersectionObserver(list=>{
+    for(const e of list)if(e.isIntersecting){release(e.target);watch.unobserve(e.target)}
+  },{rootMargin:'250px 0px'});
+  held.forEach(img=>watch.observe(img));
+  const done=()=>{watch.disconnect();held.forEach(release)};
+  hero.addEventListener('load',done,{once:true});
+  hero.addEventListener('error',done,{once:true});
+  setTimeout(done,10000);
 }
 function home() {
   el('.slider').innerHTML=db.slides.map((s,i)=>`<button data-slide="${i}" aria-label="${esc(s.work?.title||s.event?.name)}のバナー">${esc(s.label||(s.work?'作品':'イベント'))}</button>`).join('');
@@ -340,18 +359,11 @@ document.addEventListener('click',e=>{
   navigate(hash,true);
 });
 async function init() {
-  const names=['works','events','members','news','banners'];
   try {
-    const data=Object.fromEntries(await Promise.all(names.map(async name=>{
-      const file='data/'+name+'.json';
-      try {
-        const res=await fetch(file,{cache:'no-cache',mode:'same-origin',credentials:'omit',referrerPolicy:'no-referrer'});
-        if(!res.ok)throw Error(res.status);
-        return [name,await res.json()];
-      }catch(error){throw Error(file+' を確認してください。'+error.message)}
-    })));
+    const data=await window.siteData;
     db=catalog(data);
     home();
+    deferArt(main);
     document.body.classList.remove('initial');
     history.scrollRestoration='manual';
     navigate(location.hash);

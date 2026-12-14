@@ -72,4 +72,21 @@ function catalog(data, today = tokyoDate()) {
   if(!slides.length && works.length) slides.push({work:works[0]});
   return {works,news,upcoming,past,work,event,slides,members:data.members};
 }
-if(typeof module !== 'undefined') module.exports={catalog,tokyoDate};
+// The first banner image. index.html preloads it; check.cjs keeps that preload in sync.
+function heroImage(slide = {}) {
+  return slide.image || slide.work?.hero || slide.work?.image || slide.event?.image || 'assets/sky.webp';
+}
+const dataNames = ['works','events','members','news','banners'];
+// In the browser, start downloading the data as soon as this small file runs, before site.js arrives.
+if(typeof window !== 'undefined') {
+  window.siteData = Promise.all(dataNames.map(async name=>{
+    const file='data/'+name+'.json';
+    try {
+      const res=await fetch(file,{cache:'no-cache',mode:'same-origin',credentials:'omit',referrerPolicy:'no-referrer'});
+      if(!res.ok)throw Error(res.status);
+      return [name,await res.json()];
+    }catch(error){throw Error(file+' を確認してください。'+error.message)}
+  })).then(Object.fromEntries);
+  window.siteData.catch(()=>{});
+}
+if(typeof module !== 'undefined') module.exports={catalog,tokyoDate,heroImage};

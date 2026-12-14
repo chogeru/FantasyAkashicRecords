@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const assert=require('node:assert/strict');
 const root=fs.existsSync(path.join(__dirname,'dist','catalog.js')) ? path.join(__dirname,'dist') : __dirname;
-const {catalog,tokyoDate}=require(path.join(root,'catalog.js'));
+const {catalog,tokyoDate,heroImage}=require(path.join(root,'catalog.js'));
 const names=['works','events','members','news','banners'];
 const data={};
 const missing=new Set();
@@ -55,6 +55,16 @@ function checkIntegrity() {
   if(changed.length)throw Error('記録と異なるファイルがあります。意図した変更なら node check.cjs --update を実行してください。\n'+changed.join('\n'));
   return '改ざん検知OK（'+Object.keys(now).length+' ファイル）';
 }
+// index.html preloads the first banner image so it starts downloading immediately.
+function checkHeroPreload(db) {
+  const file=path.join(root,'index.html'), html=fs.readFileSync(file,'utf8');
+  const want=heroImage(db.slides[0]), tag=/<link rel="preload" href="([^"]*)" as="image" fetchpriority="high">/;
+  const have=html.match(tag)?.[1];
+  if(have===want)return;
+  if(!process.argv.includes('--update'))throw Error('トップ画像の先読み設定（index.html）が '+(have||'未設定')+' のままです。最初のバナー画像は '+want+' です。node check.cjs --update で更新してください');
+  fs.writeFileSync(file,have?html.replace(tag,`<link rel="preload" href="${want}" as="image" fetchpriority="high">`):html.replace('<link rel="preload" href="assets/mincho',`<link rel="preload" href="${want}" as="image" fetchpriority="high">\n<link rel="preload" href="assets/mincho`));
+  console.log('トップ画像の先読みを '+want+' に更新しました');
+}
 try {
   for(const name of names){
     try{data[name]=JSON.parse(fs.readFileSync(path.join(root,'data',name+'.json'),'utf8').replace(/^\uFEFF/,''))}
@@ -65,6 +75,7 @@ try {
   checkFiles(['assets/book.svg','assets/mincho.woff','assets/bold.woff','assets/mincho.woff2','assets/bold.woff2','assets/sky.webp','assets/winter.webp']);
   if(missing.size)throw Error('ファイルが見つかりません。'+[...missing].join(', '));
   checkSecurity(data);
+  checkHeroPreload(db);
   console.log(checkIntegrity());
   console.log('データ確認OK　日本時間 '+tokyoDate()+'　作品 '+db.works.length+' / イベント予定 '+db.upcoming.length+' / 履歴 '+db.past.length+' / お知らせ '+db.news.length+' / メンバー '+db.members.length+' / バナー '+db.slides.length);
 } catch(err) {console.error(err.message);process.exit(1)}
