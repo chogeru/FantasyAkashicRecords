@@ -1,0 +1,14 @@
+[
+  {
+    "id": "winter-2027",
+    "name": "コミックマーケット",
+    "date": "2027-12",
+    "label": "2027年 冬",
+    "status": "出展予定",
+    "space": "未定",
+    "image": "assets/winter.webp",
+    "description": "『ループと観測者の現実』の頒布を目指して制作中です。\n当落やスペース番号は決まり次第お知らせします。",
+    "catalog": null,
+    "items": [{"workId":"loop"}]
+  }
+]

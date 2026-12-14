@@ -3,19 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>幻想のアカシックレコード｜ループと観測者の現実</title>
-<meta name="description" content="ノベルゲームを制作する同人サークル「幻想のアカシックレコード」の公式サイト。新作『ループと観測者の現実』の作品紹介と、2027年冬のコミックマーケット出展予定をお届けします。">
+<title>幻想のアカシックレコード 公式サイト</title>
+<meta name="description" content="同人サークル「幻想のアカシックレコード」公式サイト。新作ノベルゲームの紹介、イベント出展・頒布情報、メンバー紹介を掲載しています。">
 <meta name="theme-color" content="#151235">
-<meta property="og:title" content="幻想のアカシックレコード｜ループと観測者の現実">
+<meta property="og:title" content="幻想のアカシックレコード 公式サイト">
 <meta property="og:type" content="website">
-<meta property="og:description" content="同じ一日が、また始まる。繰り返される世界を見つめているのは、誰なのか。">
+<meta property="og:description" content="幻想のアカシックレコードの作品紹介とイベント情報">
 <meta property="og:image" content="https://chogeru.github.io/FantasyAkashicRecords/assets/sky.webp">
 <link rel="icon" href="assets/book.svg" type="image/svg+xml">
 <link rel="preload" href="assets/mincho.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="site.css">
+<script src="catalog.js" defer></script>
 <script src="site.js" defer></script>
 </head>
-<body>
+<body class="initial">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
  <symbol id="star" viewBox="0 0 32 40"><path d="M16 0Q17 18 32 20Q17 22 16 40Q15 22 0 20Q15 18 16 0" fill="currentColor"/></symbol>
  <symbol id="book" viewBox="0 0 32 28" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round"><path d="M16 7Q11 3 4 4V21Q11 20 16 24Q21 20 28 21V4Q21 3 16 7V24M1 7V24Q10 23 16 26Q22 23 31 24V7"/></symbol>
@@ -29,12 +30,14 @@
  <button class="sound" aria-pressed="false" aria-label="BGMの再生切り替え"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>SOUND <b>OFF</b></span></button>
  <button class="hamburger" aria-expanded="false" aria-label="メニュー" aria-controls="nav"><i></i><i></i></button>
 </header>
-<main id="home">
+<noscript>作品やイベントの表示にはJavaScriptを有効にしてください。</noscript>
+<div id="error" hidden role="alert"></div>
+<main id="home" hidden>
  <section class="hero" id="top">
-  <img class="visual" src="assets/sky.webp" alt="星空の下、光を放つ本を開くMKTkakumeiと、背中を合わせて振り向くAbubu831" fetchpriority="high">
+  <img class="visual" alt="" fetchpriority="high">
   <div class="glints" aria-hidden="true"></div>
   <div class="hero-copy">
-   <p class="line-title">新作ノベルゲーム</p>
+   <p class="line-title"></p>
    <div class="title-wrap">
     <svg class="orbit" viewBox="0 0 640 270" aria-hidden="true">
      <g fill="none" stroke="currentColor" transform="rotate(-17 320 135)">
@@ -45,109 +48,48 @@
      <use href="#star" x="539" y="4" width="24" height="32"/><use href="#star" x="565" y="2" width="9" height="14"/>
      <use href="#star" x="59" y="232" width="16" height="22"/>
     </svg>
-    <h1><span>ループ<em>と</em></span><span>観測者<em>の</em>現実</span></h1>
-    <div class="roman" lang="en">Loop and the Observer’s Reality</div>
+    <h1></h1>
+    <div class="roman" lang="en"></div>
    </div>
-   <p class="tagline">この朝を見るのは、何度目だろう。</p>
-   <a class="action" href="#loop"><svg><use href="#book"/></svg>作品サイトへ</a>
+   <p class="tagline"></p>
+   <a class="action"><svg><use href="#book"/></svg><span></span></a>
   </div>
+  <div class="slider" role="group" aria-label="バナーの切替" hidden></div>
+  <span class="reader" aria-live="polite" id="slide-status"></span>
   <a href="#news" class="scroll" aria-label="お知らせへスクロール">SCROLL<span></span></a>
  </section>
  <section id="news">
-  <div class="peek-pair">
-   <a href="#mkt" aria-label="代表 MKTkakumei の紹介へ"><img src="assets/mkt-peek.webp" alt=""></a>
-   <a href="#abubu" aria-label="メンバー Abubu831 の紹介へ"><img src="assets/abubu-peek.webp" alt=""></a>
-  </div>
+  <div class="peek-pair"></div>
   <div class="news-inner wrap">
    <h2 class="section-title"><span>News</span>お知らせ</h2>
-   <div class="notices">
-    <a href="#event"><time datetime="2026-12-14">2026.12.14</time><span>イベント</span><strong>2027年冬のコミックマーケットに出展予定です。</strong><i></i></a>
-    <a href="#loop"><time datetime="2026-12-14">2026.12.14</time><span>新作情報</span><strong>『ループと観測者の現実』を制作中です。</strong><i></i></a>
-    <details><summary><time datetime="2026-12-14">2026.12.14</time><span>お知らせ</span><strong>サークル公式サイトを公開しました。</strong><i></i></summary><p>「幻想のアカシックレコード」の公式サイトを公開しました。これから新作の情報やイベントへの参加予定をこちらでお知らせします。</p></details>
-   </div>
+   <div><div class="notices"></div><a class="index-link" href="#news-list">お知らせ一覧</a></div>
   </div>
  </section>
  <section id="works" class="works night">
   <div class="wrap">
    <h2 class="section-title"><span>Works</span>作品紹介</h2>
-   <a href="#loop" class="poster">
-    <img src="assets/classroom.webp" alt="朝焼けの教室。窓の向こうに大きな時計が浮かぶ" loading="lazy">
-    <div>
-     <p class="line-title">ノベルゲーム・制作中</p>
-     <h3>ループと観測者の現実</h3>
-     <p>同じ一日が、また始まる。<br>繰り返される世界を見つめているのは、誰なのか。</p>
-     <span class="action"><svg><use href="#book"/></svg>作品サイトへ</span>
-    </div>
-    <img class="visitor" src="assets/mkt-peek.webp" alt="">
-   </a>
+   <div id="featured"></div>
+   <a class="index-link" href="#works-list">作品一覧</a>
   </div>
  </section>
  <section id="circle">
   <div class="wrap">
    <h2 class="section-title"><span>Circle</span>サークル紹介</h2>
    <p>幻想のアカシックレコードは、<wbr>ノベルゲームを中心に<wbr>制作する同人サークルです。</p>
-   <div class="members">
-    <article id="mkt">
-     <button class="character" data-name="MKTkakumei" aria-label="MKTkakumei のイラストを拡大"><img src="assets/mkt.webp" alt="青いリボンのついた黒い尻尾と紫の姫カットが特徴のMKTkakumei"><i></i></button>
-     <h3><small>代表</small>MKTkakumei</h3>
-    </article>
-    <article id="abubu">
-     <button class="character" data-name="Abubu831" aria-label="Abubu831 のイラストを拡大"><img src="assets/abubu.webp" alt="灰色のケモ耳に緑色の瞳、黒と緑の服を着たAbubu831"><i></i></button>
-     <h3><small>メンバー</small>Abubu831</h3>
-    </article>
-   </div>
+   <div class="members"></div>
   </div>
  </section>
  <section id="event" class="night">
   <div class="wrap">
    <h2 class="section-title"><span>Event</span>イベント</h2>
-   <div class="schedule">
-    <div><p class="line-title">2027年 冬</p><h3>コミックマーケット</h3><p>『ループと観測者の現実』の頒布を目指して制作中です。<br>当落やスペース番号は決まり次第お知らせします。</p></div>
-    <dl><dt>参加状況</dt><dd>出展予定</dd><dt>スペース</dt><dd>未定</dd><dt>頒布予定</dt><dd><a href="#loop">ループと観測者の現実</a></dd></dl>
-   </div>
+   <div id="nearest"></div>
+   <a class="index-link" href="#event-list">イベント一覧・出展履歴</a>
   </div>
  </section>
 </main>
-<main id="game" hidden>
- <section id="loop" class="game-cover night">
-  <div class="glints" aria-hidden="true"></div>
-  <div>
-   <p class="line-title">幻想のアカシックレコード</p>
-   <h1>ループ<em>と</em><br>観測者<em>の</em>現実</h1>
-   <p>同じ一日が、また始まる。</p>
-   <nav aria-label="作品ページ内メニュー"><a href="#loop-story">あらすじ</a><a href="#loop-about">作品紹介</a><a href="#loop-event">頒布情報</a></nav>
-  </div>
- </section>
- <section id="loop-story" class="wrap prose">
-  <h2 class="section-title"><span>Story</span>あらすじ</h2>
-  <h3>「この朝を見るのは、何度目だろう」</h3>
-  <p>目を覚ますと、いつもと同じ朝だった。同じ天気予報、同じ会話、同じ帰り道。ただひとつ違うのは、自分だけが昨日の「今日」を覚えているということ。</p>
-  <p>繰り返される一日の中で出会う、もうひとりの「覚えている者」。彼女は言う。この世界は誰かに観測され続けている、と。</p>
-  <p>ループを抜け出す鍵は、世界のすべてが記された記録、アカシックレコードにあった。観測者は誰なのか。そして、現実とはいったい何なのか。</p>
-  <small>※あらすじは制作中のものです。正式版は後日公開します。</small>
- </section>
- <section id="loop-about" class="night">
-  <div class="wrap prose">
-   <h2 class="section-title"><span>About</span>作品紹介</h2>
-   <h3>繰り返す一日</h3><p>ループのたびに少しずつ変わる世界。前回の記憶が、次の選択を変えていく。</p>
-   <h3>観測するということ</h3><p>見ることで現実は確定するのか。物語を読むあなた自身も、その問いの中にいる。</p>
-   <h3>すべての記録を辿る</h3><p>分岐の先にある結末を集め、アカシックレコードに刻まれた真実へ。</p>
-  </div>
- </section>
- <section id="loop-event" class="wrap prose">
-  <h2 class="section-title"><span>Information</span>頒布情報</h2>
-  <dl>
-   <dt>タイトル</dt><dd>ループと観測者の現実</dd>
-   <dt>ジャンル</dt><dd>ノベルゲーム</dd>
-   <dt>制作</dt><dd>幻想のアカシックレコード</dd>
-   <dt>頒布予定</dt><dd><a href="#event">2027年冬 コミックマーケット</a></dd>
-   <dt>対応環境</dt><dd>調整中</dd><dt>価格</dt><dd>未定</dd>
-  </dl>
-  <a class="action" href="#works">作品一覧へ戻る</a>
- </section>
-</main>
+<main id="page" tabindex="-1" hidden></main>
 <footer>
- <a class="return" href="#top"><img src="assets/abubu-peek.webp" alt="">PAGE TOP</a>
+ <a class="return" href="#top">PAGE TOP</a>
  <img src="assets/book.svg" alt="" width="64" height="58">
  <p>幻想のアカシックレコード</p>
  <nav aria-label="フッターメニュー"><a href="#news">お知らせ</a><a href="#works">作品紹介</a><a href="#circle">サークル</a><a href="#event">イベント</a></nav>
