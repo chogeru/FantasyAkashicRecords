@@ -28,7 +28,8 @@ header.addEventListener('focusout', e => {
 matchMedia('(min-width:931px)').addEventListener('change', closeMenu);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lines = value => esc(value).replaceAll('\n','<br>');
-const art = (src,alt='',cls='')=>src ? `<img class="${cls}" src="${esc(src)}" alt="${esc(alt)}" loading="lazy">` : '';
+// Lazy images yield bandwidth to the main banner, fonts and anything already on screen.
+const art = (src,alt='',cls='')=>src ? `<img class="${cls}" src="${esc(src)}" alt="${esc(alt)}" loading="lazy" fetchpriority="low">` : '';
 const heading = (en,ja) => `<h2 class="section-title"><span>${en}</span>${ja}</h2>`;
 const link = (href,label,cls='') => `<a class="${cls}" href="#${esc(href)}">${esc(label)}</a>`;
 const workURL = w => 'work/'+w.id;
@@ -47,6 +48,7 @@ const splitTitle = (name,parts) => {
 let db, slide=0, active=0, currentRoute='', filterState={};
 const modal=el('dialog');
 function displayImage(src,name,wide=false) {
+  if(!src)return;
   modal.classList.toggle('wide',wide);
   el('#caption').textContent=name;
   el('dialog img').src=src;
@@ -71,7 +73,7 @@ function showSlide(index) {
   const b=db.slides[slide]||{}, w=b.work, e=b.event;
   const title=w?.title||e?.name||'幻想のアカシックレコード';
   const cover=el('.visual'),hero=el('.hero');
-  cover.src=b.image||w?.hero||w?.image||e?.image||'assets/sky.webp';
+  cover.src=heroImage(b);
   cover.alt=b.alt||w?.heroAlt||w?.alt||e?.name||'';
   hero.style.setProperty('--gold',w?.accent||'#ffe1a7');
   el('.hero .line-title').textContent=b.title||(w?(w.status==='制作中'?'新作':'')+w.genre: e?status(e):'同人サークル');
@@ -95,10 +97,10 @@ el('.hero').addEventListener('touchend',e=>{
 },{passive:true});
 function notices(list) {
   return list.map(n=>{
-    const body=`<time datetime="${n.date}">${n.date.replaceAll('-','.')}</time><span>${esc(n.category)}</span><strong>${esc(n.title)}</strong><i></i>`;
+    const body=`<time datetime="${esc(n.date)}">${esc(n.date.replaceAll('-','.'))}</time><span>${esc(n.category)}</span><strong>${esc(n.title)}</strong><i></i>`;
     const url=n.workId?'work/'+n.workId:n.eventId?'event/'+n.eventId:null;
     if(n.body)return `<details><summary>${body}</summary><p>${lines(n.body)} ${url?link(url,'詳細を見る'):''}</p></details>`;
-    return `<a href="#${url}">${body}</a>`;
+    return `<a href="#${esc(url)}">${body}</a>`;
   }).join('')||empty('現在、お知らせはありません。');
 }
 function screenShot(w,zoom) {
@@ -133,17 +135,35 @@ function itemName(item) {
   const w=db.work(item.workId);
   return w?link(workURL(w),item.name||w.title):esc(item.name);
 }
+// Artwork further down the page waits for the top banner image, so the banner appears first.
+// Anything that comes near the screen before then is loaded immediately, so nothing shows up later than before.
+function deferArt(root) {
+  const hero=el('.visual');
+  if(hero.complete || !('IntersectionObserver' in window))return;
+  const held=[...root.querySelectorAll('img[loading="lazy"]')].filter(i=>!i.closest('.hero'));
+  if(!held.length)return;
+  for(const img of held){img.dataset.src=img.getAttribute('src');img.removeAttribute('src')}
+  const release=img=>{if(img.dataset.src){img.src=img.dataset.src;img.removeAttribute('data-src')}};
+  const watch=new IntersectionObserver(list=>{
+    for(const e of list)if(e.isIntersecting){release(e.target);watch.unobserve(e.target)}
+  },{rootMargin:'250px 0px'});
+  held.forEach(img=>watch.observe(img));
+  const done=()=>{watch.disconnect();held.forEach(release)};
+  hero.addEventListener('load',done,{once:true});
+  hero.addEventListener('error',done,{once:true});
+  setTimeout(done,10000);
+}
 function home() {
   el('.slider').innerHTML=db.slides.map((s,i)=>`<button data-slide="${i}" aria-label="${esc(s.work?.title||s.event?.name)}のバナー">${esc(s.label||(s.work?'作品':'イベント'))}</button>`).join('');
   showSlide(0);
   el('.notices').innerHTML=notices(db.news.slice(0,4));
   const [first,...more]=db.works.slice(0,3);
   el('#featured').innerHTML=first?poster(first)+(more.length?`<div class="tiles compact">${more.map(workCard).join('')}</div>`:''):empty('作品情報は準備中です。');
-  el('.members').innerHTML=db.members.map(m=>`<article id="${m.id}" style="--tint:${m.color||'#ddd4ff'}">
+  el('.members').innerHTML=db.members.map(m=>`<article id="${esc(m.id)}" style="--tint:${esc(m.color||'#ddd4ff')}">
     <button class="character" data-zoom="${esc(m.name)}" aria-label="${esc(m.name)} のイラストを拡大">${art(m.image,m.alt||m.name)}<i></i></button>
     <h3><small>${esc(m.role)}</small>${esc(m.name)}</h3></article>`).join('');
   const faces=db.members.filter(m=>m.peek).slice(0,2);
-  el('.peek-pair').innerHTML=faces.map(m=>`<a href="#${m.id}" aria-label="${esc(m.role+' '+m.name)} の紹介へ">${art(m.peek)}</a>`).join('');
+  el('.peek-pair').innerHTML=faces.map(m=>`<a href="#${esc(m.id)}" aria-label="${esc(m.role+' '+m.name)} の紹介へ">${art(m.peek)}</a>`).join('');
   el('.return').innerHTML=art(faces.at(-1)?.peek)+'PAGE TOP';
   for(const [i,key] of ['left','right'].entries())header.style.setProperty('--'+key,faces[i]?'url("'+faces[i].peek+'")':'none');
   const e=db.upcoming[0];
@@ -261,6 +281,7 @@ function applyFilters(reset) {
   filterResults();
 }
 const filters={};
+page.addEventListener('submit',e=>e.preventDefault());
 page.addEventListener('change',e=>{if(e.target.closest('.filters'))applyFilters(false)});
 page.addEventListener('reset',e=>{
   e.preventDefault();
@@ -319,9 +340,13 @@ function navigate(hash,click=false) {
   }
   updateHeader();
 }
+// Discourage casual saving of artwork: no image context menu or drag-out. Text stays selectable.
+const isArt=t=>t instanceof HTMLImageElement;
+document.addEventListener('contextmenu',e=>{if(isArt(e.target))e.preventDefault()});
+document.addEventListener('dragstart',e=>{if(isArt(e.target))e.preventDefault()});
 document.addEventListener('click',e=>{
   const zoom=e.target.closest('[data-zoom]');
-  if(zoom)return displayImage(zoom.querySelector('img').src,zoom.dataset.zoom,zoom.classList.contains('screen-zoom'));
+  if(zoom)return displayImage(zoom.querySelector('img')?.src,zoom.dataset.zoom,zoom.classList.contains('screen-zoom'));
   const button=e.target.closest('[data-slide]');
   if(button)return showSlide(Number(button.dataset.slide));
   const a=e.target.closest('a[href^="#"]');
@@ -334,24 +359,19 @@ document.addEventListener('click',e=>{
   navigate(hash,true);
 });
 async function init() {
-  const names=['works','events','members','news','banners'];
   try {
-    const data=Object.fromEntries(await Promise.all(names.map(async name=>{
-      const file='data/'+name+'.json';
-      try {
-        const res=await fetch(file,{cache:'no-cache'});
-        if(!res.ok)throw Error(res.status);
-        return [name,await res.json()];
-      }catch(error){throw Error(file+' を確認してください。'+error.message)}
-    })));
+    const data=await window.siteData;
     db=catalog(data);
     home();
+    deferArt(main);
     document.body.classList.remove('initial');
     history.scrollRestoration='manual';
     navigate(location.hash);
     addEventListener('popstate',()=>navigate(location.hash));
-    addEventListener('scroll',updateHeader,{passive:true});
-    addEventListener('resize',updateHeader);
+    let frame=0;
+    const queueHeader=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;updateHeader()})};
+    addEventListener('scroll',queueHeader,{passive:true});
+    addEventListener('resize',queueHeader);
     document.fonts.ready.then(()=>{if(location.hash&&scrollY>0)navigate(location.hash)});
     let day=tokyoDate();
     setInterval(()=>{

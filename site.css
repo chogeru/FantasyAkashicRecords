@@ -1,5 +1,5 @@
-@font-face{font-family:Record;src:url(assets/mincho.woff?v=22) format('woff');font-display:swap}
-@font-face{font-family:Record;src:url(assets/bold.woff?v=22) format('woff');font-weight:700;font-display:swap}
+@font-face{font-family:Record;src:url(assets/mincho.woff2?v=24) format('woff2'),url(assets/mincho.woff?v=22) format('woff');font-display:swap}
+@font-face{font-family:Record;src:url(assets/bold.woff2?v=24) format('woff2'),url(assets/bold.woff?v=22) format('woff');font-weight:700;font-display:swap}
 :root{--gold:#ffe1a7;--ink:#191735;--bronze:#956532;--light:#fcfbff;--night:#100e2b;--roman:"Times New Roman",serif;--header:86px;scroll-padding-top:min(74px,var(--header));color:var(--ink);background:var(--light)}
 *{box-sizing:border-box}
 body,button,h1,h2,h3,p,dl,dd{margin:0}
@@ -8,6 +8,7 @@ button,a,summary{color:inherit;cursor:pointer;-webkit-tap-highlight-color:transp
 a{text-decoration:none}
 button{padding:0;background:none;border:0;font:inherit}
 svg,img{display:block}
+img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 :focus-visible{outline:3px solid #bb8ef9;outline-offset:4px}
 [hidden]{display:none!important}
 .skip{position:fixed;top:-5em;left:1rem;z-index:100;color:white;background:var(--ink);padding:.6em}
