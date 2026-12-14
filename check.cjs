@@ -20,7 +20,7 @@ try {
   }
   const db=catalog(data);
   checkFiles(data);
-  checkFiles(['assets/book.svg','assets/memory.mp3','assets/mincho.woff','assets/bold.woff','assets/sky.webp','assets/winter.webp']);
+  checkFiles(['assets/book.svg','assets/mincho.woff','assets/bold.woff','assets/sky.webp','assets/winter.webp']);
   if(missing.size)throw Error('ファイルが見つかりません。'+[...missing].join(', '));
   console.log('データ確認OK　日本時間 '+tokyoDate()+'　作品 '+db.works.length+' / イベント予定 '+db.upcoming.length+' / 履歴 '+db.past.length+' / お知らせ '+db.news.length+' / メンバー '+db.members.length+' / バナー '+db.slides.length);
 } catch(err) {console.error(err.message);process.exit(1)}

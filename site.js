@@ -55,26 +55,6 @@ function displayImage(src,name,wide=false) {
 }
 el('.close').onclick=()=>modal.close();
 modal.onclick=e=>{if(e.target===modal)modal.close()};
-const sound=el('.sound'),music=new Audio();
-music.loop=true;
-music.preload='none';
-music.volume=.45;
-function soundState(on) {
-  sound.setAttribute('aria-pressed', on);
-  el('.sound b').textContent = on ? 'ON' : 'OFF';
-}
-function soundtrack(src='assets/memory.mp3') {
-  if(music.getAttribute('src')===src)return;
-  const playing=!music.paused;
-  music.src=src;
-  if(playing)music.play().catch(()=>soundState(false));
-}
-sound.onclick=()=>{
-  if(!music.paused) music.pause();
-  else music.play().catch(()=>{soundState(false);sound.title='音楽を再生できませんでした'});
-};
-music.onplaying=()=>soundState(true);
-music.onpause=()=>soundState(false);
 function sparkle() {
   for (const box of all('.glints:empty')) {
     for(let i=0;i<38;i++) {
@@ -130,7 +110,7 @@ function screenShot(w,zoom) {
   </button>`;
 }
 function poster(w) {
-  return `<a href="#${workURL(w)}" class="poster${w.titleScreen?' has-screen':''}">${art(w.image,w.titleScreen?'':w.alt)}
+  return `<a href="#${workURL(w)}" class="poster${w.titleScreen?' has-screen':''}"><span class="poster-art">${art(w.image,w.titleScreen?'':w.alt)}</span>
     <div><p class="line-title">${esc(w.genre)}・${esc(w.status)}</p><h3>${esc(w.title)}</h3>
     <p>${lines(w.summary)}</p><span class="action"><svg><use href="#book"/></svg>作品サイトへ</span></div>
     ${w.titleScreen?screenShot(w,false):''}
@@ -301,7 +281,6 @@ function navigate(hash,click=false) {
   page.hidden=!main.hidden;
   page.style.setProperty('--gold',w?.accent||'#ffe1a7');
   page.style.setProperty('--night',w?.background||'#100e2b');
-  soundtrack(w?.music||'assets/memory.mp3');
   let target;
   if(list) {
     active=kind==='works-list'?2:kind==='event-list'?4:1;
