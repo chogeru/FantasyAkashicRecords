@@ -391,3 +391,55 @@ header.open nav:after{background-image:var(--right)}
  .hero .line-title:before,.hero .line-title:after{width:3em}
  .members h3{font-size:clamp(1rem,5vw,1.32rem)}
 }
+
+/* A game screen is shown in full, separate from site navigation. */
+.has-screen .screen-frame{display:block;position:relative;outline:1px solid #fce3b8;outline-offset:5px;box-shadow:0 10px 42px #05061999;background:#111329;isolation:isolate}
+.screen-frame img{display:block;width:100%;height:auto}
+.screen-frame:before,.screen-frame:after{content:"";position:absolute;left:calc(50% - 4px);width:8px;height:8px;background:var(--gold);border:1px solid #4b4360;transform:rotate(45deg);top:-10px}
+.screen-frame:after{top:auto;bottom:-10px}
+.tile .screenshot{aspect-ratio:auto;height:auto;object-fit:contain;outline:0;box-shadow:0 3px 18px #10152620}
+.poster.has-screen{justify-content:space-between;gap:5%;padding:5% 5%;aspect-ratio:auto}
+.poster.has-screen:before,.game-cover.has-screen:after{background:linear-gradient(100deg,#0c102be3,#0a0f29b0 50%,#18113867)}
+.poster.has-screen h3{font-size:clamp(1.25rem,2.18vw,1.94rem)}
+.poster.has-screen .screen-frame{flex:0 0 48%;overflow:visible}
+.poster.has-screen:hover .screen-frame img{transform:none}
+.poster.has-screen .visitor{right:3%;height:20%}
+.game-cover.has-screen{gap:5%;justify-content:center;position:relative;padding:calc(var(--header) + 72px) 5% 100px;min-height:78svh}
+.game-cover.has-screen:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,#0c102b63,#09123156 42%,#1117387a)}
+.has-screen .game-title{flex:0 0 40%;min-width:0;max-width:760px}
+.has-screen .game-title h1{font-size:clamp(3rem,5.1vw,6.5rem);text-shadow:0 2px 18px #14082b}
+.has-screen .game-title nav{font-size:1rem;gap:1em 2em}
+.has-screen .screen-zoom{position:relative;display:block;flex:0 0 54%;max-width:1199px;cursor:zoom-in;transition:transform .28s}
+.screen-zoom:hover,.screen-zoom:focus-visible{transform:translateY(-4px)}
+.screen-caption{display:flex;align-items:center;justify-content:space-between;position:absolute;top:calc(100% + 18px);left:0;right:0;font-size:.94rem;text-shadow:0 1px 5px #12132d}
+.screen-caption span{display:flex;gap:7px;align-items:center;color:var(--gold)}
+.screen-caption svg{width:18px;height:18px}
+dialog.wide{width:min(96vw,1260px);max-width:none;padding:52px 20px 16px;background:#10142c;overflow:auto}
+dialog.wide img{max-height:calc(96svh - 132px);height:auto;width:auto;max-width:100%;margin:auto}
+dialog.wide h2{font:400 clamp(.85rem,1.6vw,1.1rem) Record,serif;line-height:1.6}
+dialog.wide .close{top:5px}
+@media(max-width:960px){
+ .game-cover.has-screen{flex-direction:column;padding:calc(var(--header) + 44px) 6% 100px;gap:27px;align-items:center}
+ .has-screen .game-title{width:100%;max-width:630px;flex:auto}
+ .has-screen .game-title h1{font-size:min(9.8vw,4.3rem);margin:20px auto}
+ .has-screen .game-title nav{margin:22px 0 9px;gap:.45em 1.6em}
+ .has-screen .screen-zoom{flex:auto;width:100%;max-width:700px}
+ .poster.has-screen .visitor{height:15%}
+}
+@media(max-width:740px){
+ .poster.has-screen{flex-direction:column-reverse;justify-content:center;gap:29px;padding:40px 8%}
+ .poster.has-screen .screen-frame{width:100%;flex:auto}
+ .poster.has-screen h3{font-size:clamp(1.1rem,5vw,1.45rem)}
+ .poster.has-screen .visitor{height:12%;right:4%}
+ .has-screen .game-title h1{font-size:min(12.5vw,4.1rem)}
+ .has-screen .game-title nav,.screen-caption{font-size:.88rem}
+ .game-cover.has-screen{padding:calc(var(--header) + 32px) 7% 80px}
+ dialog.wide{padding-inline:9px}
+}
+@media(orientation:landscape) and (max-height:530px){
+ dialog.wide{width:99vw;height:99svh;max-height:none;padding:5px 46px;display:none}
+ dialog.wide[open]{display:grid;place-items:center}
+ dialog.wide img{max-height:95svh}
+ dialog.wide h2{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ dialog.wide .close{right:3px}
+}

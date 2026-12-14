@@ -46,7 +46,8 @@ const splitTitle = (name,parts) => {
 };
 let db, slide=0, active=0, currentRoute='', filterState={};
 const modal=el('dialog');
-function displayImage(src,name) {
+function displayImage(src,name,wide=false) {
+  modal.classList.toggle('wide',wide);
   el('#caption').textContent=name;
   el('dialog img').src=src;
   el('dialog img').alt=name;
@@ -120,14 +121,23 @@ function notices(list) {
     return `<a href="#${url}">${body}</a>`;
   }).join('')||empty('現在、お知らせはありません。');
 }
+function screenShot(w,zoom) {
+  const label=esc(w.titleScreenAlt || w.title+' タイトル画面');
+  const frame=`<span class="screen-frame"><img src="${esc(w.titleScreen)}" alt="${label}" ${zoom?'fetchpriority="high"':'loading="lazy"'}></span>`;
+  if(!zoom)return frame;
+  return `<button type="button" class="screen-zoom" data-zoom="${esc(w.title)}　タイトル画面" aria-label="タイトル画面を拡大">
+    ${frame}<span class="screen-caption">タイトル画面<span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="7"/><path d="M15 15l7 7M6 10h8m-4-4v8"/></svg>拡大する</span></span>
+  </button>`;
+}
 function poster(w) {
-  return `<a href="#${workURL(w)}" class="poster">${art(w.image,w.alt)}
+  return `<a href="#${workURL(w)}" class="poster${w.titleScreen?' has-screen':''}">${art(w.image,w.titleScreen?'':w.alt)}
     <div><p class="line-title">${esc(w.genre)}・${esc(w.status)}</p><h3>${esc(w.title)}</h3>
     <p>${lines(w.summary)}</p><span class="action"><svg><use href="#book"/></svg>作品サイトへ</span></div>
+    ${w.titleScreen?screenShot(w,false):''}
     ${art(db.members[0]?.peek,'','visitor')}</a>`;
 }
 function workCard(w) {
-  return `<a class="tile" href="#${workURL(w)}">${art(w.image,w.alt)}<div>
+  return `<a class="tile" href="#${workURL(w)}">${w.titleScreen?art(w.titleScreen,w.titleScreenAlt,'screenshot'):art(w.image,w.alt)}<div>
     <small>${w.releaseYear?esc(w.releaseYear)+'年　':''}${esc(w.genre)}　/　${esc(w.status)}</small>
     <h3>${esc(w.title)}</h3></div></a>`;
 }
@@ -178,11 +188,11 @@ function workPage(w) {
     ${w.releaseYear?row('発売年',esc(w.releaseYear)+'年'):''}
     ${row('対応環境',esc(w.platform||'調整中'))}${row('価格',esc(price(w.price)))}</dl>
     ${related.length?'<h3>関連イベント</h3>'+related.slice(0,3).map(eventCard).join('')+(related.length>3?'<details class="history"><summary>ほかの関連イベント（'+(related.length-3)+'件）</summary>'+related.slice(3).map(eventCard).join('')+'</details>':''):''}`);
-  return `<section class="game-cover night" style="background-image:linear-gradient(90deg,${w.background||'#100e2b'}f0,${w.background||'#100e2b'}77 58%,#120f3115),url('${esc(w.image)}')">
-    <div class="glints" aria-hidden="true"></div><div>
+  return `<section class="game-cover night${w.titleScreen?' has-screen':''}" style="background-image:linear-gradient(90deg,${w.background||'#100e2b'}f0,${w.background||'#100e2b'}77 58%,#120f3115),url('${esc(w.image)}')">
+    <div class="glints" aria-hidden="true"></div><div class="game-title">
     <p class="line-title">幻想のアカシックレコード</p><h1>${splitTitle(w.title,w.lines)}</h1>
     <p>${esc((w.summary||w.tagline||'').split('\n')[0])}</p>
-    <nav aria-label="作品ページ内メニュー">${chapters.map(c=>link(url+'/'+c.id,c.ja)).join('')}</nav></div></section>`+
+    <nav aria-label="作品ページ内メニュー">${chapters.map(c=>link(url+'/'+c.id,c.ja)).join('')}</nav></div>${w.titleScreen?screenShot(w,true):''}</section>`+
     chapters.map((c,i)=>`<section id="chapter-${c.id}" class="chapter ${i%2?'night':''}"><div class="wrap prose">
       ${heading(c.en,c.ja)}${c.body}</div></section>`).join('')+backLink('works-list','作品一覧へ戻る');
 }
@@ -324,7 +334,7 @@ function navigate(hash,click=false) {
 }
 document.addEventListener('click',e=>{
   const zoom=e.target.closest('[data-zoom]');
-  if(zoom)return displayImage(zoom.querySelector('img').src,zoom.dataset.zoom);
+  if(zoom)return displayImage(zoom.querySelector('img').src,zoom.dataset.zoom,zoom.classList.contains('screen-zoom'));
   const button=e.target.closest('[data-slide]');
   if(button)return showSlide(Number(button.dataset.slide));
   const a=e.target.closest('a[href^="#"]');

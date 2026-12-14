@@ -19,7 +19,7 @@ function catalog(data, today = tokyoDate()) {
         check(/^[a-z][a-z0-9-]*$/.test(row.id||'') && !ids.has(row.id),key+' のIDが不正または重複しています');
         ids.add(row.id);
       }
-      for(const field of ['image','hero','music','catalog','peek']) {
+      for(const field of ['image','hero','music','catalog','peek','titleScreen']) {
         if(row[field]) check(imageOK(row[field]),key+' の '+field+' は assets/ から始めてください');
       }
       if(row.lines) check(Array.isArray(row.lines) && row.lines.length && row.lines.every(textOK),key+' の lines を確認してください');
