@@ -1,5 +1,5 @@
-@font-face{font-family:Record;src:url(assets/mincho.woff2?v=24) format('woff2'),url(assets/mincho.woff?v=22) format('woff');font-display:swap}
-@font-face{font-family:Record;src:url(assets/bold.woff2?v=24) format('woff2'),url(assets/bold.woff?v=22) format('woff');font-weight:700;font-display:swap}
+@font-face{font-family:Record;src:url(assets/mincho.woff2?v=385be66b6e) format('woff2'),url(assets/mincho.woff?v=06a58d2f79) format('woff');font-display:swap}
+@font-face{font-family:Record;src:url(assets/bold.woff2?v=c2b29776c3) format('woff2'),url(assets/bold.woff?v=284ab90d9b) format('woff');font-weight:700;font-display:swap}
 :root{--gold:#ffe1a7;--ink:#191735;--bronze:#956532;--light:#fcfbff;--night:#100e2b;--roman:"Times New Roman",serif;--header:86px;scroll-padding-top:min(74px,var(--header));color:var(--ink);background:var(--light)}
 *{box-sizing:border-box}
 body,button,h1,h2,h3,p,dl,dd{margin:0}

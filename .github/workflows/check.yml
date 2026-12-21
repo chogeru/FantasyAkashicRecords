@@ -1,4 +1,6 @@
 # Runs the data, security and tamper checks on every push and pull request.
+# On main, the site is published only after the checks pass, so broken data never goes live.
+# Requires Settings → Pages → Build and deployment → Source: "GitHub Actions".
 # A failure sends the usual GitHub notification e-mail to the repository owner.
 name: サイトチェック
 on:
@@ -7,6 +9,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -18,3 +23,25 @@ jobs:
         with:
           node-version: 22
       - run: node check.cjs
+      - name: 公開用ファイルをまとめる
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          mkdir _site
+          cp -r index.html .nojekyll site.css site.js catalog.js go.js robots.txt sitemap.xml assets data work event _site/
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          path: _site
+  deploy:
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
