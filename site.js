@@ -83,7 +83,7 @@ function showSlide(index) {
   el('.hero .action').href='#'+(w?workURL(w):e?eventURL(e):'circle');
   el('.hero .action span').textContent=w?'作品サイトへ':e?'イベント詳細へ':'サークル紹介へ';
   el('#slide-status').textContent=title;
-  el('.slider').hidden=n<2;
+  if(el('.slider'))el('.slider').hidden=n<2;
   all('.slider button').forEach((button,i)=>button.setAttribute('aria-pressed',i===slide));
   if(!reduceMotion.matches && !main.hidden) el('.hero-copy').animate([{opacity:.35,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:340});
 }
@@ -154,7 +154,7 @@ function deferArt(root) {
   setTimeout(done,10000);
 }
 function home() {
-  el('.slider').innerHTML=db.slides.map((s,i)=>`<button data-slide="${i}" aria-label="${esc(s.work?.title||s.event?.name)}のバナー">${esc(s.label||(s.work?'作品':'イベント'))}</button>`).join('');
+  if(el('.slider'))el('.slider').innerHTML=db.slides.map((s,i)=>`<button data-slide="${i}" aria-label="${esc(s.work?.title||s.event?.name)}のバナー">${esc(s.label||(s.work?'作品':'イベント'))}</button>`).join('');
   showSlide(0);
   el('.notices').innerHTML=notices(db.news.slice(0,4));
   const [first,...more]=db.works.slice(0,3);
