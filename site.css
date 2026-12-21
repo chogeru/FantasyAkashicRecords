@@ -17,7 +17,7 @@ img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-tou
 header{display:flex;align-items:center;position:fixed;inset:0 0 auto;z-index:10;height:var(--header);padding:0 3.6%;color:white;background:linear-gradient(180deg,#0b092bba,transparent);transition:background .35s, height .3s}
 header.solid,header.open{background:#100e2bf5;box-shadow:0 3px 18px #17104520;height:min(var(--header),74px)}
 .logo{display:flex;gap:12px;align-items:center;white-space:nowrap;font-size:clamp(1rem,1.45vw,1.65rem);font-weight:bold;line-height:1.25;letter-spacing:.045em}
-.logo img{width:2.85em}
+.logo span{text-align:left}
 .logo small{display:block;font:normal .61em var(--roman);color:var(--gold);letter-spacing:.24em;margin-top:6px}
 header nav{margin-left:auto;display:flex;align-items:center;gap:clamp(30px,3.45vw,70px)}
 header nav a{position:relative;font-weight:700;letter-spacing:.13em;font-size:clamp(.9rem,1.13vw,1.25rem);transition:color .2s;text-shadow:0 1px 8px #080421;padding:10px 0}
@@ -228,7 +228,6 @@ footer small{opacity:.7}
 }
 @media(max-width:520px){
  .logo{font-size:clamp(.8rem,3.65vw,1rem)}
- .logo img{width:2.4em}
  .logo small{letter-spacing:.2em;font-size:.64em}
  .hamburger{padding-left:12px}
  .hamburger i{width:23px}
