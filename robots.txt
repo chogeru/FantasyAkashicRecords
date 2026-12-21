@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://chogeru.github.io/FantasyAkashicRecords/sitemap.xml

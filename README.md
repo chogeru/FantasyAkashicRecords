@@ -107,3 +107,12 @@ works.json に次のような項目を追加します。下記は入力例です
 - ページ下部の画像は、トップのバナー画像が届いてから読み込みます。スクロールして近づいた画像はその場で読み込むため、表示が遅れることはありません。
 - フォントは WOFF2 形式（対応していない古いブラウザは従来の WOFF）を使用しています。
 - 大きな PNG は WebP に変換すると軽くなります。タイトル画面は高画質の WebP（品質95）にしています。
+
+## 共有用プレビューと JavaScript なしの表示
+
+- work/<id>/、event/<id>/、sitemap.xml、robots.txt と、index.html の `<noscript>` と共有用タグは、build.cjs が data/ から自動生成します。手で編集しないでください。
+- データを更新したら `node check.cjs --update` を実行し、生成されたファイルも一緒に反映します。反映を忘れると GitHub Actions のチェックが失敗します。
+- SNS で共有するときの URL は、作品が `https://chogeru.github.io/FantasyAkashicRecords/work/<id>/`、イベントが `.../event/<id>/` です。個別のプレビュー画像と説明文が表示されます。ブラウザで開くと自動的に `#work/<id>` のページへ移動します。`#` 付きの URL は SNS 側でページ内容を区別できないため、トップのプレビューになります。
+- プレビュー画像は assets/og-<id>.jpg（1200×630、JPEG）です。無い場合は assets/og-site.jpg が使われます。新しい作品やイベントを追加したら、同じ名前で画像を置いてください。
+- X、LINE、Discord などはプレビューを一時保存します。更新後に変わらないときは、各サービスの確認ツール（X の Card Validator に相当するもの、Facebook のシェアデバッガーなど）で再取得してください。
+
