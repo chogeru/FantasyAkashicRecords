@@ -9,6 +9,8 @@ function catalog(data, today = tokyoDate()) {
       new Date(s).toISOString().slice(0,10) === s;
   // Images must be local files with an image extension, so data can never point at scripts or pages.
   const imageOK = s => typeof s === 'string' && s.length <= 200 && /^assets\/[^\s"'<>\\()?#%&;:`]+\.(webp|png|jpe?g|gif|avif|svg)$/i.test(s) && !s.includes('..') && !s.includes('//');
+  // Outbound links must be https and point only at the circle's own accounts.
+  const linkOK = u => typeof u === 'string' && u.length <= 200 && /^https:\/\/(dreamfrag\.booth\.pm|x\.com|www\.nicovideo\.jp|www\.pixiv\.net)\/[A-Za-z0-9\/_.-]*$/.test(u);
   const textOK = s => typeof s === 'string' && s.trim();
   const priceOK = p => p == null || (typeof p === 'number' && Number.isFinite(p) && p >= 0) || typeof p === 'string';
   const optionalText = ['summary','tagline','english','alt','heroAlt','titleScreenAlt','storyNote','platform','label','status','space','venue','description','report','body','category','role','title','name'];
@@ -34,6 +36,7 @@ function catalog(data, today = tokyoDate()) {
         check(textOK(row.genre)&&textOK(row.status)&&imageOK(row.image),key+' のジャンル・状態・画像を確認してください');
         check(!row.releaseYear || /^\d{4}$/.test(row.releaseYear),key+' の発売年を確認してください');
         check(priceOK(row.price),key+' の価格を確認してください');
+        check((row.links||[]).every(l=>l&&textOK(l.label)&&linkOK(l.url)),key+' の links を確認してください（https の公式ページのみ）');
         for(const field of ['accent','background']) if(row[field])check(/^#[0-9a-f]{6}$/i.test(row[field]),key+' の色を確認してください');
         check((row.story||[]).every(textOK) && (row.features||[]).every(f=>textOK(f.title)&&textOK(f.text)&&(!f.image||(imageOK(f.image)&&textOK(f.alt)))),key+' の作品紹介を確認してください');
         check((row.characters||[]).every(c=>textOK(c.name)&&(!c.image||imageOK(c.image))),key+' のキャラクターを確認してください');

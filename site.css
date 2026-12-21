@@ -438,3 +438,8 @@ dialog.wide .close{top:5px}
  .scene .screen-zoom{margin:18px auto 0;max-width:490px}
 }
 #chapter-about.night:before{background-size:auto 180%;background-repeat:no-repeat}
+
+.sns{display:flex;flex-wrap:wrap;justify-content:center;gap:.8em 2em;margin-top:44px;font-weight:700;letter-spacing:.1em}
+.sns a{border-bottom:1px solid #be995e;padding:.3em .5em}
+.sns a:hover{color:#74529f}
+.dl a,dd a{border-bottom:1px solid #be995e}

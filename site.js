@@ -194,7 +194,8 @@ function workPage(w) {
   chapter('event','Information','頒布情報',`<dl>${row('タイトル',esc(w.title))}${row('ジャンル',esc(w.genre))}
     ${row('制作','-理想の欠片-')}${row('頒布状況',esc(w.status))}
     ${w.releaseYear?row('発売年',esc(w.releaseYear)+'年'):''}
-    ${row('対応環境',esc(w.platform||'調整中'))}${row('価格',esc(price(w.price)))}</dl>
+    ${row('対応環境',esc(w.platform||'調整中'))}${row('価格',esc(price(w.price)))}
+    ${w.links?.length?row('販売ページ',w.links.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)}</a>`).join('　')):''}</dl>
     ${related.length?'<h3>関連イベント</h3>'+related.slice(0,3).map(eventCard).join('')+(related.length>3?'<details class="history"><summary>ほかの関連イベント（'+(related.length-3)+'件）</summary>'+related.slice(3).map(eventCard).join('')+'</details>':''):''}`);
   return `<section class="game-cover night${w.titleScreen?' has-screen':''}" style="background-image:linear-gradient(90deg,${w.background||'#100e2b'}f0,${w.background||'#100e2b'}77 58%,#120f3115),url('${esc(w.image)}')">
     <div class="glints" aria-hidden="true"></div><div class="game-title">

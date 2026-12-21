@@ -23,7 +23,7 @@
       "繰り返される一日の中で出会う、もうひとりの「覚えている者」。彼女は言う。この世界は誰かに観測され続けている、と。",
       "ループを抜け出す鍵は、世界のすべてが記された記録、アカシックレコードにあった。観測者は誰なのか。そして、現実とはいったい何なのか。"
     ],
-    "storyNote": "※あらすじは制作中のものです。正式版は後日公開します。",
+    "storyNote": "※あらすじは制作中のものです。正式版は後日公開します。\n※本作は、過去に頒布した『ループと傍観者の現実-序-』『ループと傍観者の現実~遠~』のリメイク版です。",
     "features": [
       {"title":"傍観者を望む少年","image":"assets/loop-cafeteria.webp","alt":"昼の学食で、制服姿の男子生徒二人が並ぶ華原真琴の会話シーン","text":"「現実はゴミだ」とゲームとネットに逃げる高校2年生、華原真琴。何もせず、ただ見ているだけの傍観者でいたかった。"},
       {"title":"時間を戻す少女","image":"assets/loop-living-room.webp","alt":"夜のリビングで、赤い髪の少女が胸に手を当てている場面","text":"送ったはずのメッセージが消え、聞こえるはずのない声が聞こえる。記憶をなくして家に現れた少女、輪廻永子は言う。「少しだけ私…時間を戻せるの」"},
@@ -34,5 +34,8 @@
     "characters": [],
     "platform": "調整中",
     "price": null
-  }
+  },
+  {"id": "loop-jo", "date": "2018-12-30", "title": "ループと傍観者の現実-序-", "english": "Loop and the Bystander’s Reality: Prologue", "genre": "ノベルゲーム", "status": "既刊", "releaseYear": "2018", "image": "assets/book.svg", "alt": "-理想の欠片-のロゴ", "accent": "#ffe1a7", "background": "#100e2b", "tagline": "傍観者でいたかった少年の、学園物語。", "summary": "ネットとゲームだけが生きがいだった傍観者の少年と、\nその周囲で起こる少し不思議で非日常な学園物語。", "platform": "ダウンロード版（BOOTH）", "price": 500, "links": [{"label": "BOOTHで見る", "url": "https://dreamfrag.booth.pm/items/1163977"}]},
+  {"id": "loop-en", "date": "2018-12-30", "title": "ループと傍観者の現実~遠~", "english": "Loop and the Bystander’s Reality: Distance", "genre": "ノベルゲーム", "status": "既刊", "releaseYear": "2018", "image": "assets/book.svg", "alt": "-理想の欠片-のロゴ", "accent": "#ffe1a7", "background": "#100e2b", "tagline": "『-序-』に続く、長編ノベルゲーム。", "summary": "『ループと傍観者の現実-序-』の続編。\n傍観者の少年を取り巻く学園物語で、プレイヤーの選択が問われます。", "platform": "ダウンロード版（BOOTH）", "price": 800, "links": [{"label": "BOOTHで見る", "url": "https://dreamfrag.booth.pm/items/1164045"}]},
+  {"id": "illegal-labo", "date": "2018-12-29", "title": "IllegalLabo", "genre": "オンラインマルチプレイヤーRPG", "status": "既刊", "image": "assets/book.svg", "alt": "-理想の欠片-のロゴ", "accent": "#ffe1a7", "background": "#100e2b", "tagline": "自分だけのプレイスタイルで勝ち上がれ。", "summary": "オリジナルのオンラインゲーム。\nプレイヤーが自分だけのプレイスタイルを活かして有利に戦い、勝ち上がることを目指します。", "platform": "ダウンロード版（BOOTH）", "price": 600, "links": [{"label": "BOOTHで見る", "url": "https://dreamfrag.booth.pm/items/1164080"}]}
 ]
