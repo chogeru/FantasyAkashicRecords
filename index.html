@@ -28,9 +28,9 @@
 <link rel="icon" href="assets/book.svg" type="image/svg+xml">
 <link rel="preload" href="assets/sky.webp" as="image" fetchpriority="high">
 <link rel="preload" href="assets/mincho.woff2?v=385be66b6e" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=b7ef01d844">
-<script src="catalog.js?v=6833b13319" defer></script>
-<script src="site.js?v=4060042c3a" defer></script>
+<link rel="stylesheet" href="site.css?v=30425bc7f8">
+<script src="catalog.js?v=31c5ca0d09" defer></script>
+<script src="site.js?v=f5bf22c5bb" defer></script>
 </head>
 <body class="initial">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -45,9 +45,10 @@
  </nav>
  <button class="hamburger" aria-expanded="false" aria-label="メニュー" aria-controls="nav"><i></i><i></i></button>
 </header>
-<noscript>
-<!--static:start-->
-<p>-理想の欠片-は、ノベルゲームを中心に制作する同人サークルです。表示を完全にするにはJavaScriptを有効にしてください。</p>
+<!--fallback:start-->
+<noscript><style>#fallback{display:block!important;visibility:visible!important;animation:none!important}</style></noscript>
+<div id="fallback" hidden>
+<p>-理想の欠片-は、ノベルゲームを中心に制作する同人サークルです。お使いの環境ではサイトを完全に表示できないため、簡易版を表示しています。</p>
 <h2>お知らせ</h2><ul>
 <li><time datetime="2026-12-14">2026.12.14</time>　イベント　<strong>2027年冬のコミックマーケットに出展予定です。</strong>　<a href="event/winter-2027/">詳細</a></li>
 <li><time datetime="2026-12-14">2026.12.14</time>　新作情報　<strong>『ループと傍観者の現実』を制作中です。</strong>　<a href="work/loop/">詳細</a></li>
@@ -70,8 +71,8 @@
 <li>メンバー　Abubu831</li>
 </ul>
 <p><a href="https://x.com/fragments93" rel="noopener noreferrer">X（公式）</a>　<a href="https://dreamfrag.booth.pm/" rel="noopener noreferrer">BOOTH</a>　<a href="https://www.nicovideo.jp/user/86051361/timeline/video" rel="noopener noreferrer">ニコニコ動画</a>　<a href="https://www.pixiv.net/users/35667807" rel="noopener noreferrer">pixiv</a></p>
-<!--static:end-->
-</noscript>
+</div>
+<!--fallback:end-->
 <div id="error" hidden role="alert"></div>
 <main id="home" hidden>
  <section class="hero" id="top">

@@ -14,7 +14,7 @@ function catalog(data, today = tokyoDate()) {
   const textOK = s => typeof s === 'string' && s.trim();
   const priceOK = p => p == null || (typeof p === 'number' && Number.isFinite(p) && p >= 0) || typeof p === 'string';
   const optionalText = ['summary','tagline','english','alt','heroAlt','titleScreenAlt','storyNote','platform','label','status','space','venue','description','report','body','category','role','title','name'];
-  const ids = new Set(['top','home','news','works','circle','event','page','nav','book','star','caption','nearest','featured','slide-status','error','results']);
+  const ids = new Set(['top','home','news','works','circle','event','page','nav','book','star','caption','nearest','featured','slide-status','error','results','fallback']);
   for(const name of ['works','events','members','news','banners']) {
     check(Array.isArray(data[name]), name+'.json は配列にしてください');
     for(const [i,row] of data[name].entries()) {

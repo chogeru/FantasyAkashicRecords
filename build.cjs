@@ -111,9 +111,10 @@ ${(e.items || []).length ? '<h2>頒布物</h2><ul>' + e.items.map(i => {
   const works = db.works.map(w => `<li><a href="work/${esc(w.id)}/">${esc(plain(w.title))}</a>　${esc(w.genre)}／${esc(w.status)}</li>`).join('\n');
   const events = [...db.upcoming, ...db.past].map(e => `<li><a href="event/${esc(e.id)}/">${esc(e.name)}</a>　${esc(e.label || dateText(e))}</li>`).join('\n');
   const members = db.members.map(m => `<li>${esc(m.role)}　${esc(m.name)}</li>`).join('\n');
-  const noscript = `<noscript>
-<!--static:start-->
-<p>${NAME}は、ノベルゲームを中心に制作する同人サークルです。表示を完全にするにはJavaScriptを有効にしてください。</p>
+  const noscript = `<!--fallback:start-->
+<noscript><style>#fallback{display:block!important;visibility:visible!important;animation:none!important}</style></noscript>
+<div id="fallback" hidden>
+<p>${NAME}は、ノベルゲームを中心に制作する同人サークルです。お使いの環境ではサイトを完全に表示できないため、簡易版を表示しています。</p>
 <h2>お知らせ</h2><ul>
 ${news}
 </ul>
@@ -127,8 +128,8 @@ ${events}
 ${members}
 </ul>
 <p><a href="https://x.com/fragments93" rel="noopener noreferrer">X（公式）</a>　<a href="https://dreamfrag.booth.pm/" rel="noopener noreferrer">BOOTH</a>　<a href="https://www.nicovideo.jp/user/86051361/timeline/video" rel="noopener noreferrer">ニコニコ動画</a>　<a href="https://www.pixiv.net/users/35667807" rel="noopener noreferrer">pixiv</a></p>
-<!--static:end-->
-</noscript>`;
+</div>
+<!--fallback:end-->`;
   const social = `<!--social:start-->
 <link rel="canonical" href="${SITE}">
 <meta property="og:site_name" content="${NAME} 公式サイト">
@@ -150,7 +151,7 @@ ${members}
   const swap = (re, text, fallback) => { next = re.test(next) ? next.replace(re, () => text) : fallback(next); };
   swap(/<!--social:start-->[\s\S]*?<!--social:end-->/, social,
        h => h.replace(/<meta property="og:[^>]*>\n/g, '').replace('<link rel="icon"', social + '\n<link rel="icon"'));
-  swap(/<noscript>[\s\S]*?<\/noscript>/, noscript, h => h);
+  swap(/<!--fallback:start-->[\s\S]*?<!--fallback:end-->/, noscript, h => h.replace(/<noscript>[\s\S]*?<\/noscript>/, () => noscript));
   out.set('index.html', next);
 
   const urls = ['', ...db.works.map(w => `work/${w.id}/`), ...[...db.upcoming, ...db.past].map(e => `event/${e.id}/`)];

@@ -164,7 +164,7 @@ function home() {
     <h3><small>${esc(m.role)}</small>${esc(m.name)}</h3></article>`).join('');
   const faces=db.members.filter(m=>m.peek).slice(0,2);
   el('.peek-pair').innerHTML=faces.map(m=>`<a href="#${esc(m.id)}" aria-label="${esc(m.role+' '+m.name)} の紹介へ">${art(m.peek)}</a>`).join('');
-  el('.return').innerHTML=art(faces.at(-1)?.peek)+'PAGE TOP';
+  el('.return').innerHTML=art(faces[faces.length-1]?.peek)+'PAGE TOP';
   for(const [i,key] of ['left','right'].entries())header.style.setProperty('--'+key,faces[i]?'url("'+faces[i].peek+'")':'none');
   const e=db.upcoming[0];
   el('#nearest').innerHTML=e?`<div class="schedule"><div><p class="line-title">${esc(eventLabel(e))}</p>
@@ -299,7 +299,7 @@ function updateHeader() {
 function navigate(hash,click=false) {
   const [path,query]=hash.slice(1).split('?');
   const oldPath={'loop':'work/loop','loop-story':'work/loop/story','loop-about':'work/loop/about','loop-event':'work/loop/event'};
-  const route=Object.hasOwn(oldPath,path)?oldPath[path]:path;
+  const route=Object.prototype.hasOwnProperty.call(oldPath,path)?oldPath[path]:path;
   const [kind,id,part]=route.split('/');
   const w=kind==='work'?db.work(id):null, e=kind==='event'?db.event(id):null;
   const list=['works-list','event-list','news-list'].includes(kind);
@@ -386,6 +386,7 @@ async function init() {
   } catch(err) {
     document.body.classList.remove('initial');
     el('#error').hidden=false;
+    if(el('#fallback'))el('#fallback').hidden=false;
     el('#error').textContent=location.protocol==='file:'?'ローカルで確認するには、README の手順でプレビューを起動してください。':'データを読み込めませんでした。'+err.message;
     console.error(err);
   }
