@@ -10,7 +10,7 @@ function catalog(data, today = tokyoDate()) {
   // Images must be local files with an image extension, so data can never point at scripts or pages.
   const imageOK = s => typeof s === 'string' && s.length <= 200 && /^assets\/[^\s"'<>\\()?#%&;:`]+\.(webp|png|jpe?g|gif|avif|svg)$/i.test(s) && !s.includes('..') && !s.includes('//');
   // Outbound links must be https and point only at the circle's own accounts.
-  const linkOK = u => typeof u === 'string' && u.length <= 200 && /^https:\/\/(dreamfrag\.booth\.pm|x\.com|www\.nicovideo\.jp|www\.pixiv\.net)\/[A-Za-z0-9\/_.-]*$/.test(u);
+  const linkOK = u => typeof u === 'string' && u.length <= 200 && (/^https:\/\/(dreamfrag\.booth\.pm|x\.com|www\.nicovideo\.jp|www\.pixiv\.net)\/[A-Za-z0-9\/_.-]*$/.test(u) || /^https:\/\/www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}$/.test(u));
   const textOK = s => typeof s === 'string' && s.trim();
   const priceOK = p => p == null || (typeof p === 'number' && Number.isFinite(p) && p >= 0) || typeof p === 'string';
   const optionalText = ['summary','tagline','english','alt','heroAlt','titleScreenAlt','storyNote','platform','label','status','space','venue','description','report','body','category','role','title','name'];
